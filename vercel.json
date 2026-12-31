@@ -1,0 +1,6 @@
+// IsMyTintLegal — Vercel config (static output).
+// Set PUBLIC_SITE_URL in the Vercel project env vars to the production domain.
+{
+  "cleanUrls": false,
+  "trailingSlash": true
+}

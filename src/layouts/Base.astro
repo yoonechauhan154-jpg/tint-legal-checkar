@@ -1,0 +1,81 @@
+---
+// src/layouts/Base.astro — shared HTML shell, header/footer, breadcrumbs slot
+import '../styles/global.css';
+import SEO from '../components/SEO.astro';
+import { SITE_NAME, CONTACT_EMAIL, DISCLAIMER_TEXT } from '../lib/site';
+import { PUBLISHED_STATES, PENDING_STATES } from '../lib/states';
+
+interface Crumb { label: string; href?: string }
+interface Props {
+  title: string;
+  description: string;
+  canonicalPath: string;
+  ogImage?: string;
+  jsonLd?: Record<string, unknown>[];
+  noindex?: boolean;
+  crumbs?: Crumb[];
+}
+const { title, description, canonicalPath, ogImage, jsonLd, noindex, crumbs = [] } = Astro.props as Props;
+---
+<!doctype html>
+<html lang="en-US">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <SEO title={title} description={description} canonicalPath={canonicalPath} ogImage={ogImage} jsonLd={jsonLd} noindex={noindex} />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <slot name="head" />
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+  <header class="site">
+    <div class="nav">
+      <a class="logo" href="/">🪟 {SITE_NAME}</a>
+      <nav aria-label="Primary">
+        <a href="/window-tint-laws/">All states</a>
+        <a href="/tint-percentage/35-percent/">Tint shades</a>
+        <a href="/medical-exemption-window-tint/">Exemptions</a>
+        <a href="/about/">About</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="wrap">
+    {crumbs.length > 0 && (
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        {crumbs.map((c) => (
+          <span>{' › '}{c.href ? <a href={c.href}>{c.label}</a> : <span aria-current="page">{c.label}</span>}</span>
+        ))}
+      </nav>
+    )}
+    <slot />
+    <section class="card" style="margin-top:1.5rem" aria-label="Disclaimer">
+      <strong>Disclaimer:</strong> {DISCLAIMER_TEXT}
+    </section>
+  </main>
+  <footer class="site">
+    <div class="wrap">
+      <h2 style="font-size:1rem">Window tint laws by state</h2>
+      {/* Verified states only — unpublished pages are noindex and must not be linked as
+          crawlable. Pending states are named as plain text, not links, further down. */}
+      <ul class="state-grid">
+        {PUBLISHED_STATES.map((s) => <li><a href={`/window-tint-laws/${s.slug}/`}>{s.name}</a></li>)}
+      </ul>
+      {PENDING_STATES.length > 0 && (
+        <p class="meta">
+          <strong>Coming soon ({PENDING_STATES.length} states still being verified):</strong>{' '}
+          {PENDING_STATES.map((s) => s.name).join(', ')}. We do not publish a number we
+          have not read in the statute, so these have no page link yet.
+        </p>
+      )}
+      <p class="meta">
+        <a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/privacy/">Privacy</a> ·
+        <a href="/terms/">Terms</a> · <a href="/disclaimer/">Disclaimer</a> · <a href="/sitemap.xml">Sitemap</a>
+      </p>
+      <p class="meta">{SITE_NAME} is an independent informational site, not affiliated with any government agency. Not legal advice. Verify with your state's DMV or statute.</p>
+      <p class="meta">© {new Date().getFullYear()} {SITE_NAME}. Corrections: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></p>
+    </div>
+  </footer>
+  <div class="sticky-cta"><a class="btn" href="#checker">Check my tint →</a></div>
+</body>
+</html>

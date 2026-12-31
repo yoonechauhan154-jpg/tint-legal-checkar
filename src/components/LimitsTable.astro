@@ -1,0 +1,24 @@
+---
+// src/components/LimitsTable.astro — SSR table, visible WITHOUT JavaScript
+import type { StateTintLaw, WindowRule } from '../lib/schema';
+import { showIfVerified } from '../lib/visibility';
+interface Props { state: StateTintLaw; caption?: string }
+const { state: s, caption } = Astro.props as Props;
+const cell = (v: number | null) => (v === null || v === undefined ? 'Not yet verified' : v >= 100 ? 'No film below strip' : v <= 0 ? 'Any darkness' : `${v}% min`);
+// An unresolved allowedTop must be hidden, not printed: "TODO_VERIFY" reaching a page is
+// the exact failure this repo guards against.
+const strip = (rule: WindowRule) => (showIfVerified(rule.allowedTop) ? rule.allowedTop : null);
+const ruleCell = (rule: WindowRule) => rule.maxReflectance === undefined ? cell(rule.minVLT) : `VLT ≥${rule.minVLT}% OR reflectance ≤${rule.maxReflectance}%`;
+---
+<table class="limits">
+  {caption && <caption class="sr-only">{caption}</caption>}
+  <thead>
+    <tr><th scope="col">Window</th><th scope="col">Sedan / Coupe</th><th scope="col">SUV / Van / Truck</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">Windshield</th><td>{cell(s.sedan.windshield.minVLT)}{strip(s.sedan.windshield) && <><br /><span class="meta">{strip(s.sedan.windshield)}</span></>}</td><td>{cell(s.suvVan.windshield.minVLT)}{strip(s.suvVan.windshield) && <><br /><span class="meta">{strip(s.suvVan.windshield)}</span></>}</td></tr>
+    <tr><th scope="row">Front side</th><td>{ruleCell(s.sedan.frontSide)}</td><td>{ruleCell(s.suvVan.frontSide)}</td></tr>
+    <tr><th scope="row">Back side</th><td>{ruleCell(s.sedan.backSide)}</td><td>{ruleCell(s.suvVan.backSide)}</td></tr>
+    <tr><th scope="row">Rear window</th><td>{ruleCell(s.sedan.rear)}</td><td>{ruleCell(s.suvVan.rear)}</td></tr>
+  </tbody>
+</table>

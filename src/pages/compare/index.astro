@@ -1,0 +1,43 @@
+---
+// Compare page /compare/ — side-by-side, query params ?a=texas&b=florida
+import Base from '../../layouts/Base.astro';
+import { STATES } from '../../lib/states';
+---
+<Base title="Compare Window Tint Laws – State vs State" description="Side-by-side window tint law comparison for any two US states. Limits, exemptions and fines. Not legal advice." canonicalPath="/compare/">
+  <h1>Compare window tint laws — state vs state</h1>
+  <form class="card" id="cmp">
+    <div class="grid two">
+      <div><label for="a">State A</label><select id="a">{STATES.map((s) => <option value={s.slug}>{s.name}</option>)}</select></div>
+      <div><label for="b">State B</label><select id="b">{STATES.map((s) => <option value={s.slug}>{s.name}</option>)}</select></div>
+    </div>
+    <p><button class="btn" type="submit">Compare →</button></p>
+  </form>
+  <div id="out" class="grid two"></div>
+  <script is:inline>
+    let DATA = [];
+    fetch('/data/states.json').then((r) => r.json()).then((j) => { DATA = j; render(); });
+    function cell(v) { return v === null || v === undefined ? 'Pending' : v >= 100 ? 'No film below strip' : v <= 0 ? 'Any' : v + '% min'; }
+    function card(s) {
+      if (!s) return '<div class="card">Pick two states.</div>';
+      return `<div class="card"><h2 style="margin-top:0"><a href="/window-tint-laws/${s.slug}/">${s.name}</a></h2>
+      <table class="limits"><tbody>
+      <tr><th scope="row">Sedan front</th><td>${cell(s.sedan.frontSide.minVLT)}</td></tr>
+      <tr><th scope="row">Sedan back</th><td>${cell(s.sedan.backSide.minVLT)}</td></tr>
+      <tr><th scope="row">SUV front</th><td>${cell(s.suvVan.frontSide.minVLT)}</td></tr>
+      <tr><th scope="row">Windshield</th><td>${cell(s.sedan.windshield.minVLT)} (${s.sedan.windshield.allowedTop})</td></tr>
+      </tbody></table><p class="meta">Last verified: ${s.lastVerified}</p></div>`;
+    }
+    function render() {
+      const q = new URLSearchParams(location.search);
+      const a = q.get('a') || 'texas', b = q.get('b') || 'florida';
+      document.getElementById('a').value = a; document.getElementById('b').value = b;
+      document.getElementById('out').innerHTML = card(DATA.find((x) => x.slug === a)) + card(DATA.find((x) => x.slug === b));
+    }
+    document.getElementById('cmp').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const a = document.getElementById('a').value, b = document.getElementById('b').value;
+      history.replaceState(null, '', `/compare/?a=${a}&b=${b}`);
+      render();
+    });
+  </script>
+</Base>

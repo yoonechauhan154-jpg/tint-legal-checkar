@@ -1,0 +1,54 @@
+---
+import Base from '../../layouts/Base.astro';
+import { SITE_NAME, CONTACT_EMAIL, absoluteUrl, DISCLAIMER_TEXT, DISCLAIMER_DETAIL } from '../../lib/site';
+const updated = new Date().toISOString().slice(0, 10);
+---
+<Base title={`Disclaimer – Not Legal Advice | ${SITE_NAME}`} description={`Disclaimer for ${SITE_NAME}: our window tint figures are informational only and are not legal advice. Verify with your state DMV or statute.`} canonicalPath="/disclaimer/">
+  <h1>Disclaimer — {SITE_NAME} is not legal advice</h1>
+  <p class="meta">Last updated: {updated}</p>
+
+  <p class="card"><strong>{DISCLAIMER_TEXT}</strong></p>
+  <p>{DISCLAIMER_DETAIL}</p>
+
+  <h2>What “meets the stated limit” means</h2>
+  <p>When the checker says a reading <em>meets the stated limit</em>, it means only that: your number
+  is at or above the minimum we have recorded for that window from the statute text on file. It is a
+  comparison against a published figure, not a legal opinion, and it is not a guarantee. The checker
+  cannot see your film colour, mirror condition, sticker, medical certificate, or the meter the
+  officer happens to use, and a state that permits a percentage on one window may forbid it on
+  another. Read “meets the stated limit” as “this is consistent with the limit we have on record”,
+  never as “this cannot be cited”.</p>
+
+  <h2>Verify before you act</h2>
+  <p>A tint percentage that is legal in one state, or on one window, can be illegal in another.
+  Before you buy film or are pulled over, confirm the figure with your own state's DMV or RMV, or read
+  the statute. Every published state page links to the official source we used, and shows the date we
+  last verified it.</p>
+
+  <h2>How we handle unverified states</h2>
+  <p>If we have not yet read a state's statute in full, {SITE_NAME} publishes no numbers for it. Those
+  states are excluded from the sitemap, their pages are marked <code>noindex</code>, and no
+  “last verified” date is shown. This is deliberate: we would rather have a gap than a number we
+  cannot trace to a clause.</p>
+
+  <h2>Enforcement varies</h2>
+  <p>Officers use calibrated meters that differ between models and between states, many with a
+  tolerance or variance allowance. A reading near the limit can go either way. Our figures do not
+  account for the meter you are stopped by.</p>
+
+  <h2>Film legality is not only about VLT</h2>
+  <p>Some states also restrict colour, reflectivity, window position, or require a sticker or medical
+  certificate. A percentage alone does not establish that a given installation is lawful.</p>
+
+  <h2>No liability</h2>
+  <p>{SITE_NAME} is not a law firm, does not practise law, and accepts no responsibility for any
+  citation, fine, impoundment or loss arising from your use of this site. See the
+  <a href="/terms/">terms of use</a> for the full position.</p>
+
+  <h2>Tell us about an error</h2>
+  <p>If a published figure looks wrong, send the state, the value and a link to the official text to
+  <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. Corrections with a source are the fastest
+  way to get a page fixed.</p>
+
+  <p class="meta">Canonical URL: {absoluteUrl('/disclaimer/')}</p>
+</Base>

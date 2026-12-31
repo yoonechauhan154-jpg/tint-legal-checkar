@@ -1,0 +1,37 @@
+---
+import Base from '../../layouts/Base.astro';
+import { SITE_NAME, CONTACT_EMAIL, absoluteUrl } from '../../lib/site';
+const updated = new Date().toISOString().slice(0, 10);
+---
+<Base title={`Privacy Policy – ${SITE_NAME}`} description={`Privacy policy for ${SITE_NAME}: no accounts, no tracking cookies, browser-local storage only, and optional privacy-friendly analytics.`} canonicalPath="/privacy/">
+  <h1>Privacy policy</h1>
+  <p class="meta">Last updated: {updated}</p>
+
+  <h2>What we collect</h2>
+  <p>Nothing that identifies you. {SITE_NAME} has no accounts, no sign-in, no newsletter and no
+  database of visitors. The site is a set of static files.</p>
+
+  <h2>What is stored in your browser</h2>
+  <p>The checker remembers the state you last selected, using <code>localStorage</code> on your own
+  device. That value never leaves your browser, is not sent to us, and clearing your browser data
+  removes it. Share links encode your measurements in the page URL (for example
+  <code>?state=texas&amp;vlt=20</code>), so treat a share link as you would any other link you post.</p>
+
+  <h2>Cookies and analytics</h2>
+  <p>{SITE_NAME} sets no advertising or tracking cookies. If analytics are enabled they are
+  privacy-friendly and aggregate, with no cross-site tracking and no sale of personal data. The
+  checker runs entirely in your browser: your tint percentage is never transmitted anywhere.</p>
+
+  <h2>Third parties</h2>
+  <p>State page links point to official legislature, DMV and RMV sites. Following one of those links
+  takes you to a different site with its own privacy policy. We do not embed trackers or maps from
+  third parties.</p>
+
+  <h2>Your choices</h2>
+  <p>Because we hold no data about you, there is nothing for us to export or delete. If you want a
+  copy of the data behind the site, it is all in the public source repository.</p>
+
+  <h2>Contact</h2>
+  <p>Questions about privacy: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>
+  <p class="meta">Canonical URL: {absoluteUrl('/privacy/')}</p>
+</Base>

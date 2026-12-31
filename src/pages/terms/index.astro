@@ -1,0 +1,60 @@
+---
+import Base from '../../layouts/Base.astro';
+import { SITE_NAME, CONTACT_EMAIL, absoluteUrl } from '../../lib/site';
+const updated = new Date().toISOString().slice(0, 10);
+---
+<Base title={`Terms of Use – ${SITE_NAME}`} description={`Terms of use for ${SITE_NAME}, a free informational window tint law checker. No warranty, not legal advice.`} canonicalPath="/terms/">
+  <h1>Terms of use</h1>
+  <p class="meta">Last updated: {updated}</p>
+
+  <h2>1. What {SITE_NAME} is</h2>
+  <p>{SITE_NAME} is a free informational reference for US window tint laws. It is provided as-is and
+  free of charge, with no account and no subscription.</p>
+
+  <h2>2. Not legal advice</h2>
+  <p>Nothing on this site is legal advice, and using it does not create an attorney–client
+  relationship. {SITE_NAME} is an independent informational site, not affiliated with any government
+  agency, is not a law firm and does not practise law. Laws, regulations and enforcement practices
+  change; a page that is accurate today may be out of date tomorrow.</p>
+
+  <h2>3. A verdict is not a guarantee</h2>
+  <p>When the checker reports that a reading <em>meets the stated limit</em>, it means only that your
+  number is at or above the minimum recorded for that window from the statute text on file. It is a
+  comparison against a published figure, and it is <strong>not a guarantee</strong>: the checker
+  cannot see your film colour, mirror condition, sticker, medical certificate, or the meter an
+  officer uses, and a limit that applies to one window may not apply to another. Read it as
+  “consistent with the limit we have on record”, never as “this cannot be cited”.</p>
+
+  <h2>4. No warranty</h2>
+  <p>The site is provided “as is” and “as available”, without warranty of any kind, express or
+  implied, including merchantability, fitness for a particular purpose and non-infringement. We make
+  no warranty that any figure, date or verdict is correct, current or complete.</p>
+
+  <h2>5. Your responsibility</h2>
+  <p>Window tint rules are enforced by state authorities, and officers have discretion. You are
+  solely responsible for complying with the law where you drive. Verify any figure you intend to rely
+  on with your state DMV, RMV or the statute itself — every published state page links to its source
+  for exactly this reason.</p>
+
+  <h2>6. States we have not verified</h2>
+  <p>{SITE_NAME} publishes a state only after its limits have been read in the statute. States still
+  being verified have no published figures, are excluded from the sitemap, and are marked
+  <code>noindex</code>. The absence of a state from the site is not a statement about that state's law.</p>
+
+  <h2>7. Acceptable use</h2>
+  <p>Do not attempt to disrupt the service, scrape it at a rate that degrades it for others, or use it
+  to misrepresent {SITE_NAME} as official or government-affiliated. We may restrict access if that
+  happens.</p>
+
+  <h2>8. Limitation of liability</h2>
+  <p>To the maximum extent permitted by law, {SITE_NAME} and its contributors are not liable for any
+  indirect, incidental, special, consequential or punitive damages, or for any citation, fine,
+  impoundment or loss arising from your reliance on this site.</p>
+
+  <h2>9. Changes</h2>
+  <p>These terms may be updated as the site changes. The date above reflects the current version.</p>
+
+  <h2>10. Contact</h2>
+  <p><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>
+  <p class="meta">Canonical URL: {absoluteUrl('/terms/')}</p>
+</Base>

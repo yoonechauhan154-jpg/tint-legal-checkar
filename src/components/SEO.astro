@@ -1,0 +1,40 @@
+---
+// src/components/SEO.astro — title/meta/canonical/OG/JSON-LD in one place
+import { SITE_NAME, absoluteUrl, SEARCH_CONSOLE_VERIFICATION, ANALYTICS } from '../lib/site';
+
+interface Props {
+  title: string;
+  description: string;
+  canonicalPath: string;
+  ogImage?: string;
+  jsonLd?: Record<string, unknown>[];
+  noindex?: boolean;
+}
+const { title, description, canonicalPath, ogImage, jsonLd = [], noindex = false } = Astro.props as Props;
+// Every absolute URL is built from SITE_URL, so changing PUBLIC_SITE_URL moves the canonical
+// tag, hreflang, Open Graph and Twitter image in one rebuild.
+const canonical = absoluteUrl(canonicalPath);
+const og = absoluteUrl(ogImage || '/og/default.svg');
+---
+<title>{title}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+<link rel="alternate" hreflang="en-US" href={canonical} />
+<meta name="robots" content={noindex ? 'noindex,follow' : 'index,follow'} />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content={SITE_NAME} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={og} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={og} />
+{SEARCH_CONSOLE_VERIFICATION && !SEARCH_CONSOLE_VERIFICATION.includes('TODO') && (
+  <meta name="google-site-verification" content={SEARCH_CONSOLE_VERIFICATION} />
+)}
+{ANALYTICS.ga4Id && <script async src={`https://www.googletagmanager.com/gtag/js?id=${ANALYTICS.ga4Id}`}></script>}
+{jsonLd.map((schema) => (
+  <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+))}

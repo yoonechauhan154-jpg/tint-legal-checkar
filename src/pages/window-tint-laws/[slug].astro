@@ -1,0 +1,151 @@
+---
+// State pages /window-tint-laws/{slug}/ — full SSR (table + FAQ + sources, no JS needed)
+// Optional TODO_VERIFY fields (see OPTIONAL_TODO_FIELDS in lib/visibility) are hidden
+// rather than printed. `vis` is derived from the shared helper so the data validator
+// and the page can never disagree about what is hidden.
+import Base from '../../layouts/Base.astro';
+import Checker from '../../components/Checker.astro';
+import LimitsTable from '../../components/LimitsTable.astro';
+import { STATES, PUBLISHED_STATES, stateUrl, buildIntro, frontLimitLabel } from '../../lib/states';
+import { visibleFields, showIfVerified } from '../../lib/visibility';
+import { CURRENT_YEAR, SITE_URL } from '../../lib/site';
+
+export async function getStaticPaths() {
+  return STATES.map((s) => ({ params: { slug: s.slug } }));
+}
+// The page itself renders for every state (the checker is useful even pre-verification),
+// but unverified pages must not be indexed. `noindex` drives the robots meta, and
+// `showVerifiedBlock` is false for them so no "Last verified" claim is implied.
+const { slug } = Astro.params;
+const s = STATES.find((x) => x.slug === slug);
+if (!s) throw new Error(`Unknown state slug: ${slug}`);
+const vis = visibleFields(s);
+const showFine = vis.ticketFine;
+const showInspection = vis.inspectionNotes;
+const showMedProcess = vis['medicalExemption.process'];
+const showMedNotes = vis['medicalExemption.notes'];
+const showNotes = vis.notes;
+// Reflectivity is a single <li> with front + back, so it is shown only if both resolve.
+const showReflectivity = vis['reflectivity.front'] && vis['reflectivity.back'];
+const showColors = vis.prohibitedColors;
+// An unresolved allowedTop (e.g. the seed "TODO_VERIFY") must not be printed inline.
+const vis_strip = (rule) => showIfVerified(rule.allowedTop);
+// Massachusetts-style states carry maxReflectance: §9D(4) is satisfied by EITHER
+// VLT >= 35% OR reflectance <= 35%. Surface both conditions explicitly.
+const orStates = [...new Set([s.sedan, s.suvVan]
+  .flatMap((v) => [v.frontSide, v.backSide, v.rear])
+  .filter((r) => r.maxReflectance !== undefined))];
+
+// Composed in the frontmatter rather than inline in the template: an unresolved
+// medicalExemption.process is hidden, so the page must not print the marker.
+const medStatus = s.medicalExemption.allowed === true
+  ? 'Allowed. '
+  : s.medicalExemption.allowed === false
+    ? 'Not allowed per current data. '
+    : 'Status pending verification. ';
+const medicalExemptionText = [
+  medStatus,
+  showMedProcess ? s.medicalExemption.process : '',
+  showMedNotes ? s.medicalExemption.notes : '',
+].filter(Boolean).join(' ');
+
+const title = `${s.name} Window Tint Laws (${CURRENT_YEAR}) – Legal % Checker`;
+const description = `${s.name} window tint laws: front side windows must allow ${frontLimitLabel(s)}. Check your tint %, see limits, exemptions, fines and sources.`.slice(0, 155);
+const intro = buildIntro(s);
+// "Other states" links must point only at verified pages: linking a noindex URL from an
+// indexable page sends a crawler to a page it must skip.
+const related = [
+  ...(s.neighbours || []),
+  ...['texas', 'california', 'florida', 'new-york', 'ohio', 'pennsylvania', 'georgia', 'illinois']
+].filter((x, i, a) => x !== s.slug && a.indexOf(x) === i).slice(0, 12)
+ .map((x) => PUBLISHED_STATES.find((y) => y.slug === x)).filter(Boolean)
+ .slice(0, 8);
+
+// Rich results are only claimed for verified states. Emitting FAQPage/WebApplication JSON-LD
+// from a noindex, unverified page would be structured data for a page we do not stand behind.
+const jsonLd = s.published ? [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL + '/' },
+    { '@type': 'ListItem', position: 2, name: 'Window tint laws by state', item: SITE_URL + '/window-tint-laws/' },
+    { '@type': 'ListItem', position: 3, name: `${s.name} window tint laws`, item: SITE_URL + stateUrl(s.slug) }
+  ]},
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: s.faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+  { '@context': 'https://schema.org', '@type': 'WebApplication', name: `${s.name} window tint checker`, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any', offers: { '@type': 'Offer', price: '0' }, url: SITE_URL + stateUrl(s.slug) }
+] : [];
+const cell = (v) => (v === null || v === undefined ? 'Not yet verified' : v >= 100 ? 'No film below strip (film prohibited)' : v <= 0 ? 'Any darkness allowed' : `At least ${v}% VLT`);
+---
+<Base title={title.slice(0, 60)} description={description} canonicalPath={stateUrl(s.slug)} ogImage={`/og/${s.slug}.svg`} jsonLd={jsonLd}
+  noindex={!s.published}
+  crumbs={[{ label: 'Window tint laws by state', href: '/window-tint-laws/' }, { label: `${s.name} tint laws` }]}>
+  <h1>{s.name} window tint laws — is your tint legal in {s.abbr}?</h1>
+  <p class="lede">{intro}</p>
+  {!s.published && <p class="card" role="note"><strong>⏳ {s.name} limits are pending verification.</strong> We do not guess law values. This page is not indexed for search and shows no “Last verified” date, because we have not yet read every clause of the statute. The source links below are where we are reading from.</p>}
+  <Checker presetSlug={s.slug} id={`checker-${s.slug}`} />
+  <h2>{s.name} legal tint percentage — limits table</h2>
+  <LimitsTable state={s} caption={`${s.name} window tint limits`} />
+  <h2>Windshield, reflectivity &amp; color rules</h2>
+  <ul>
+    <li><strong>Windshield:</strong> sedan {cell(s.sedan.windshield.minVLT)}{vis_strip(s.sedan.windshield) && <> ({s.sedan.windshield.allowedTop})</>}; SUV {cell(s.suvVan.windshield.minVLT)}{vis_strip(s.suvVan.windshield) && <> ({s.suvVan.windshield.allowedTop})</>}.</li>
+    {showReflectivity && <li><strong>Reflectivity:</strong> front — {s.reflectivity.front}; rear — {s.reflectivity.back}.</li>}
+    {orStates.length > 0 && (
+      <li>
+        <strong>Either test passes (dual condition):</strong> for these windows the rule is satisfied when
+        {' '}<em>either</em> visible light transmission is <strong>VLT ≥ {orStates[0].minVLT}%</strong>
+        {' '}<em>or</em> total visible light reflectance is <strong>≤ {orStates[0].maxReflectance}%</strong>.
+        A reading below the VLT minimum is still legal if the reflectance ceiling is met — see the notes below.
+      </li>
+    )}
+    {showColors && (
+      <li>
+        <strong>Prohibited colors:</strong>{' '}
+        {Array.isArray(s.prohibitedColors) && s.prohibitedColors.length > 0
+          ? s.prohibitedColors.join(', ')
+          : 'No colors prohibited in the statute text reviewed'}
+        .
+      </li>
+    )}
+    {s.stickerRequired !== 'TODO_VERIFY' && <li><strong>Sticker required:</strong> {String(s.stickerRequired)}.</li>}
+    {showInspection && <li><strong>Inspection:</strong> {s.inspectionNotes}</li>}
+  </ul>
+  {showNotes && <p class="meta">{s.notes}</p>}
+  <h2>{s.name} medical exemption for window tint</h2>
+  <p>{medicalExemptionText}</p>
+  {showFine ? (
+  <>
+  <h2>{s.name} window tint ticket fine</h2>
+  <p>{s.ticketFine}</p>
+  </>
+  ) : null}
+  <h2>Compare {s.name} with another state</h2>
+  <form class="card" id="compare-form">
+    <label for="compare-state">Compare with</label>
+    <select id="compare-state">
+      {PUBLISHED_STATES.filter((x) => x.slug !== s.slug).map((x) => <option value={x.slug}>{x.name}</option>)}
+    </select>
+    <p><button class="btn secondary" type="submit">Open side-by-side →</button></p>
+  </form>
+  {/* Slug passed via a data attribute rather than define:vars — `is:inline` + `define:vars`
+      together is not a supported combination and fails the compiler. */}
+  <script is:inline data-compare-slug={s.slug}>
+    document.getElementById('compare-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const other = document.getElementById('compare-state').value;
+      const slug = document.currentScript?.dataset.compareSlug;
+      location.href = `/compare/?a=${encodeURIComponent(slug || '')}&b=${encodeURIComponent(other)}`;
+    });
+  </script>
+  <section class="faq">
+    <h2>{s.name} window tint FAQs</h2>
+    {/* Unanswered questions are dropped rather than printed with their placeholder text. */}
+    {s.faqs.filter((f) => showIfVerified(f.a) && showIfVerified(f.q)).map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
+  </section>
+  <h2>Sources &amp; last verified</h2>
+  {s.published
+    ? <p class="meta">Last verified: <strong>{s.lastVerified}</strong></p>
+    : <p class="meta">Not yet verified — no last-verified date is claimed for this state.</p>}
+  {/* Placeholder source rows (example.com / TODO_VERIFY) are dropped, not rendered. */}
+  <ul>{s.sources.filter((src) => !src.url.includes('example.com') && showIfVerified(src.title) && showIfVerified(src.url)).map((src) => <li><a href={src.url} rel="nofollow noopener">{src.title}</a></li>)}</ul>
+  <h2>Other states</h2>
+  <ul class="state-grid">{related.map((r) => <li><a href={stateUrl(r.slug)}>{r.name} tint laws</a></li>)}</ul>
+  <p class="meta">Also see: <a href="/tint-percentage/5-percent/">5% tint</a> · <a href="/tint-percentage/20-percent/">20% tint</a> · <a href="/tint-percentage/35-percent/">35% tint</a> · <a href="/medical-exemption-window-tint/">medical exemptions</a> · <a href="/window-tint-ticket-fine/">ticket fines</a> · <a href="/windshield-tint-strip-laws/">windshield strips</a></p>
+</Base>

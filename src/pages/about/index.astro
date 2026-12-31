@@ -1,0 +1,43 @@
+---
+import Base from '../../layouts/Base.astro';
+import { SITE_NAME, CONTACT_EMAIL, absoluteUrl } from '../../lib/site';
+const updated = new Date().toISOString().slice(0, 10);
+---
+<Base title={`About – ${SITE_NAME}`} description={`About ${SITE_NAME}: how our window tint limits are verified against statute text, and why we never guess a number.`} canonicalPath="/about/">
+  <h1>About {SITE_NAME}</h1>
+  <p>{SITE_NAME} is a free window tint law checker for US drivers. It tells you the legal visible
+  light transmission (VLT) limit for the windshield, front side windows, back side windows and rear
+  window, for both sedans and SUVs/vans, and gives you a verdict for your own film percentage.</p>
+
+  <h2>How we verify a state</h2>
+  <ol>
+    <li>We open the state's statute or its official DMV/RMV guidance and read the clause that sets the number.</li>
+    <li>We record the value together with the exact wording we relied on, in <code>src/data/states.json</code>, along with a link to the official source.</li>
+    <li>The build fails if a published state is missing a number, a source, or a real last-verified date.</li>
+  </ol>
+  <p>Until a state passes those checks it is <strong>not published</strong>. It stays out of our
+  sitemap, its page is marked <code>noindex</code>, and we do not print a “last verified” date for it.
+  We would rather show you nothing than guess a percentage you might be cited for.</p>
+
+  <h2>What the numbers mean</h2>
+  <p>VLT is the percentage of visible light that passes through the glass. A <strong>lower</strong> number
+  means <strong>darker</strong> film. A 5% film is limo-dark; a 70% film is barely tinted. Where a
+  statute bans film below the AS-1 line instead of stating a percentage, we record that as a
+  prohibition rather than inventing a number, and the checker answers
+  “legal with conditions” instead of a flat yes or no.</p>
+
+  <h2>Limits and corrections</h2>
+  <p>Laws change, and we re-read each state periodically. If a figure here looks wrong, tell us the
+  state, the value you believe applies, and a link to the official text:
+  <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. Corrections with a source get published.</p>
+
+  <h2>Not legal advice</h2>
+  <p>{SITE_NAME} is an independent informational site, not affiliated with any government agency, and
+  nothing it publishes is legal advice. A verdict is <strong>not a guarantee</strong>: it means your
+  reading <em>meets the stated limit</em> we have on record — a comparison, not an opinion.
+  Enforcement varies by officer and by meter, and a page that is correct today can be superseded by an
+  amendment. Confirm anything that matters with your state DMV or the linked statute. See the
+  <a href="/disclaimer/">disclaimer</a> and <a href="/terms/">terms</a>.</p>
+
+  <p class="meta">Last reviewed: {updated}. Canonical URL: {absoluteUrl('/about/')}</p>
+</Base>

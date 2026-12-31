@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+import { PUBLISHED_STATES, PENDING_STATES } from '../lib/states';
+---
+<Base title="Page not found – search states" description="404: find your state's window tint law page." canonicalPath="/404/" noindex={true}>
+  <h1>Page not found — find your state</h1>
+  <p>Try searching your state:</p>
+  <input id="nf-q" type="text" placeholder="Type e.g. Ohio…" autocomplete="off" />
+  <ul class="state-grid" id="nf-list">
+    {PUBLISHED_STATES.map((s) => <li data-name={s.name.toLowerCase()}><a href={`/window-tint-laws/${s.slug}/`}>{s.name}</a></li>)}
+  </ul>
+  {PENDING_STATES.length > 0 && <p class="meta">Not listed yet (still being verified): {PENDING_STATES.map((s) => s.name).join(', ')}.</p>}
+  <script is:inline>
+    const q = document.getElementById('nf-q');
+    q?.addEventListener('input', () => {
+      const v = q.value.toLowerCase();
+      document.querySelectorAll('#nf-list li').forEach((li) => { li.style.display = li.dataset.name.includes(v) ? '' : 'none'; });
+    });
+    q?.focus();
+  </script>
+</Base>

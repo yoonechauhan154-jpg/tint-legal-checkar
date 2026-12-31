@@ -1,0 +1,12 @@
+---
+import Base from '../../layouts/Base.astro';
+import { STATES } from '../../lib/states';
+import { showIfVerified } from '../../lib/visibility';
+const verified = STATES.filter((s) => showIfVerified(s.ticketFine));
+---
+<Base title="Window Tint Ticket Fine – Cost by State" description="Window tint ticket fine by state: typical penalties, fix-it tickets and inspection failures." canonicalPath="/window-tint-ticket-fine/" crumbs={[{ label: 'Ticket fines' }]}>
+  <h1>Window tint ticket fine — what does illegal tint cost?</h1>
+  <p class="lede">Fines vary widely — many states issue “fix-it” tickets (remove the film, pay a small fee) while repeat offenses can mean higher fines or inspection failure. Amounts below appear only after verification.</p>
+  <table class="limits"><thead><tr><th scope="col">State</th><th scope="col">Fine / penalty</th></tr></thead>
+  <tbody>{verified.map((s) => <tr><th scope="row"><a href={`/window-tint-laws/${s.slug}/`}>{s.name}</a></th><td>{s.ticketFine}</td></tr>)}</tbody></table>
+</Base>

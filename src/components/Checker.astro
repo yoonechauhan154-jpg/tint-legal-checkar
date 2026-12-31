@@ -1,0 +1,78 @@
+---
+// src/components/Checker.astro — SSR preset + progressive enhancement shell
+import { STATES, PUBLISHED_STATES } from '../lib/states';
+interface Props { presetSlug?: string; id?: string }
+const { presetSlug = '', id = 'checker' } = Astro.props as Props;
+const preset = STATES.find((s) => s.slug === presetSlug);
+---
+<section class="card" id={id} aria-label="Window tint legality checker">
+  <h2 style="margin-top:0">Check my tint</h2>
+  <p class="meta" style="margin-top:0">VLT = Visible Light Transmission. <strong>Lower % = darker film.</strong> A verdict compares your reading with the limit on record — it is not legal advice and not a guarantee.</p>
+  {preset && (
+    <p class="meta">Preset to <strong>{preset.name}</strong> — full table below works with or without JavaScript.</p>
+  )}
+  <form class="checker" data-checker-form={id} data-preset={presetSlug} novalidate>
+    <div>
+      <label for={`${id}-state`}>State</label>
+      <input id={`${id}-state`} name="state" list={`${id}-states`} value={preset?.name || ''} placeholder="Start typing a state…" autocomplete="off" />
+      {/* Verified states are what we can answer with confidence, so they are offered
+          first. Unverified states are still accepted by the checker (it prints
+          UNKNOWN rather than a guess) but are not advertised in the datalist. */}
+      <datalist id={`${id}-states`}>
+        {PUBLISHED_STATES.map((s) => <option value={s.name}>{s.abbr}</option>)}
+      </datalist>
+    </div>
+    <div class="grid two">
+      <div>
+        <label for={`${id}-vehicle`}>Vehicle type</label>
+        <select id={`${id}-vehicle`} name="vehicle">
+          <option value="sedan">Sedan / Coupe</option>
+          <option value="suvVan">SUV / Van / Truck</option>
+        </select>
+      </div>
+      <div>
+        <label for={`${id}-window`}>Window</label>
+        <select id={`${id}-window`} name="window">
+          <option value="frontSide">Front side</option>
+          <option value="windshield">Windshield</option>
+          <option value="backSide">Back side</option>
+          <option value="rear">Rear window</option>
+          <option value="all">Check all windows</option>
+        </select>
+      </div>
+    </div>
+    <div>
+      <label for={`${id}-vlt`}>Your tint (VLT %)</label>
+      <input id={`${id}-vlt`} name="vlt" type="number" min="0" max="100" step="1" value="35" inputmode="numeric" />
+      <input type="range" min="0" max="100" step="1" value="35" aria-label="Tint percent slider" data-vlt-slider style="width:100%" />
+      <div class="chips" role="group" aria-label="Quick tint values">
+        {[5, 20, 35, 50, 70].map((v) => <button type="button" data-chip={v}>{v}%</button>)}
+      </div>
+    </div>
+    <div>
+      <label for={`${id}-reflectance`}>Total visible-light reflectance % (optional)</label>
+      <input id={`${id}-reflectance`} name="reflectance" type="number" min="0" max="100" step="1" placeholder="Unknown" inputmode="numeric" />
+      <p class="meta">For Massachusetts side/rear windows, VLT ≥35% <strong>OR</strong> reflectance ≤35% satisfies §9D(4). Leave blank if not measured. The windshield strip and other conditions still apply.</p>
+    </div>
+    <details>
+      <summary>Optional: color + medical exemption</summary>
+      <div class="grid two" style="margin-top:.6rem">
+        <div><label for={`${id}-color`}>Film color</label>
+          <select id={`${id}-color`} name="color"><option value="">Standard smoke/charcoal</option><option>Red</option><option>Amber/Yellow</option><option>Blue</option><option>Green</option><option>Bronze/Brown</option><option>Mirror/Chrome</option></select>
+        </div>
+        <div><label for={`${id}-med`}>Medical exemption</label>
+          <select id={`${id}-med`} name="medical"><option value="no">No</option><option value="yes">Yes, I have one</option></select>
+        </div>
+      </div>
+    </details>
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+      <button class="btn" type="submit">Check legality →</button>
+      <button class="btn secondary" type="button" data-share>Copy share link</button>
+      <button class="btn secondary" type="button" data-print>Print</button>
+    </div>
+    <div class="verdict UNKNOWN" role="status" aria-live="polite" data-result>Enter your tint above to see the verdict here.</div>
+    <div data-details class="meta"></div>
+    <noscript><p><strong>JavaScript is off.</strong> Compare your measurements to the limits table below. Where an OR reflectance rule is shown, either listed condition may be satisfied; windshield strip and other conditions still apply. Meeting the stated limit is a comparison against the published figure, not a guarantee and not legal advice.</p></noscript>
+  </form>
+</section>
+<script src="/js/checker.js" defer></script>

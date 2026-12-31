@@ -1,0 +1,19 @@
+---
+import Base from '../../layouts/Base.astro';
+import { STATES } from '../../lib/states';
+import { showIfVerified } from '../../lib/visibility';
+const verifiedMedicalStates = STATES.filter((s) => s.medicalExemption.allowed === true && showIfVerified(s.medicalExemption.process));
+---
+<Base title="Medical Exemption for Window Tint – How It Works" description="Medical exemption window tint: which states allow darker tint for light sensitivity, typical process and documents." canonicalPath="/medical-exemption-window-tint/" crumbs={[{ label: 'Medical exemption' }]}>
+  <h1>Medical exemption for window tint — darker film with a doctor's note?</h1>
+  <p class="lede">Some states let drivers with light-sensitive conditions (e.g. albinism, lupus, melanoma history) use darker-than-normal tint with a physician statement and sometimes a DMV permit. Rules vary by state — check your state page below. Informational only, not medical or legal advice.</p>
+  <h2>States allowing medical exemptions (verified only)</h2>
+  {verifiedMedicalStates.length === 0
+    ? <p class="card">No states are marked verified-allowed yet — our dataset is pending verification. Open your <a href="/window-tint-laws/">state page</a> for its current status and process notes.</p>
+    : <ul>{verifiedMedicalStates.map((s) => <li><a href={`/window-tint-laws/${s.slug}/`}>{s.name}</a> — {s.medicalExemption.process}</li>)}</ul>}
+  <section class="faq"><h2>FAQs</h2>
+    <details open><summary>What conditions qualify?</summary><p>Varies by state — commonly albinism, vitiligo, lupus, xeroderma pigmentosum, post-surgical photosensitivity. A licensed physician must document it.</p></details>
+    <details><summary>Does an exemption let me go limo-dark everywhere?</summary><p>Usually not — many states cap the exemption or restrict windshields. Carry your paperwork; officers can still stop you to check it.</p></details>
+    <details><summary>How do I apply?</summary><p>Typically: doctor's letter → DMV/DPS form → approval sticker/permit → keep it in the car. Exact steps are on each state page once verified.</p></details>
+  </section>
+</Base>

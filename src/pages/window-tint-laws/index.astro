@@ -1,0 +1,59 @@
+---
+// Hub /window-tint-laws/ — SSR sortable table (JS enhances sorting)
+import Base from '../../layouts/Base.astro';
+import { PUBLISHED_STATES, PENDING_STATES } from '../../lib/states';
+import { CURRENT_YEAR } from '../../lib/site';
+
+const title = `Window Tint Laws by State (${CURRENT_YEAR}) – Legal Limit by State`;
+const description = `Window tint laws by state: legal tint percentage for every state — front, back, windshield limits, exemptions, fines and sources.`;
+const jsonLd = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: '/' },
+    { '@type': 'ListItem', position: 2, name: 'Window tint laws by state', item: '/window-tint-laws/' }
+  ]}
+];
+const cell = (v) => (v === null || v === undefined ? 'Pending' : v <= 0 ? 'Any' : `${v}%`);
+---
+<Base title={title} description={description} canonicalPath="/window-tint-laws/" crumbs={[{ label: 'Window tint laws by state' }]} jsonLd={jsonLd}>
+  <h1>Window tint laws by state — tint limits in every state</h1>
+  <p class="lede">Browse the window tint legal limit by state. Front-side % is shown for quick comparison — open a state page for the full 4-window × 2-vehicle table, windshield strip rules, reflectivity, colors, medical exemptions and ticket fines. Only states whose limits have been read in the statute are listed and linked; the rest are named below as coming soon.</p>
+  <div class="card">
+    <label for="q">Filter states</label>
+    <input id="q" type="text" placeholder="Type e.g. Texas…" autocomplete="off" />
+    <div style="overflow-x:auto;margin-top:.6rem">
+    <table class="limits" id="hub-table">
+      <thead><tr>    <th scope="col">State</th><th scope="col">Sedan front</th><th scope="col">SUV front</th><th scope="col">Verified</th></tr></thead>
+      <tbody>
+        {PUBLISHED_STATES.map((s) => (
+          <tr data-name={s.name.toLowerCase()}>
+            <th scope="row"><a href={`/window-tint-laws/${s.slug}/`}>{s.name} ({s.abbr})</a></th>
+            <td>{cell(s.sedan.frontSide.minVLT)}</td>
+            <td>{cell(s.suvVan.frontSide.minVLT)}</td>
+            <td>Verified {s.lastVerified}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    </div>
+  </div>
+  {PENDING_STATES.length > 0 && (
+    <section>
+      <h2>Coming soon — {PENDING_STATES.length} states still being verified</h2>
+      <p class="meta">
+        We never publish a limit we have not read in the statute, so these states have no
+        page yet and are not indexed. Last verified dates and sources appear on every
+        published state page.
+      </p>
+      <p class="meta">{PENDING_STATES.map((s) => s.name).join(' · ')}</p>
+    </section>
+  )}
+  <script is:inline>
+    const q = document.getElementById('q');
+    if (q) q.addEventListener('input', () => {
+      const v = q.value.toLowerCase();
+      document.querySelectorAll('#hub-table tbody tr').forEach((tr) => {
+        tr.style.display = tr.dataset.name.includes(v) ? '' : 'none';
+      });
+    });
+  </script>
+</Base>

@@ -1,0 +1,12 @@
+# Redirects for Netlify. Comment syntax is "#" — a C-style /* */ comment makes the
+# Netlify parser reject the whole file, silently dropping every rule below.
+# Mirrored in netlify.toml; keep the two in sync.
+#
+# There are deliberately no trailing-slash redirect rules. Astro emits
+# /window-tint-laws/<slug>/index.html and Netlify's Pretty URLs already serve both the
+# slashed and unslashed form. A "/window-tint-laws/:state  ->  /window-tint-laws/:state/"
+# rule matches the trailing slash too, so the canonical URL redirected to itself and every
+# state page looped forever in 301s.
+#
+# /blog is reserved but not built yet.
+/blog  /  302!

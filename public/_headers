@@ -1,0 +1,3 @@
+# Static hosting notes
+# Cloudflare Pages: build command `npm run build`, output directory `dist`.
+# Netlify: see netlify.toml. Vercel: see vercel.json.

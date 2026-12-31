@@ -1,0 +1,31 @@
+---
+// Percentage pages /tint-percentage/{5|20|35|50|70}-percent/ — SSR from data
+import Base from '../../layouts/Base.astro';
+import { STATES } from '../../lib/states';
+import { CURRENT_YEAR } from '../../lib/site';
+
+export async function getStaticPaths() {
+  return [5, 20, 35, 50, 70].map((p) => ({ params: { pct: `${p}-percent` } }));
+}
+const { pct } = Astro.params;
+const shade = parseInt(pct.split('-')[0], 10);
+const legalSedan = STATES.filter((s) => (s.sedan.frontSide.minVLT ?? 999) <= shade && s.published);
+const pending = STATES.filter((s) => !s.published);
+const title = `${shade}% Tint — What It Looks Like & Is It Legal? (${CURRENT_YEAR})`;
+const description = `Is ${shade}% tint legal? See what ${shade} percent tint looks like, how dark it is, and which states allow ${shade}% on front windows.`.slice(0, 155);
+---
+<Base title={title.slice(0, 60)} description={description} canonicalPath={`/tint-percentage/${pct}/`} crumbs={[{ label: `${shade}% tint` }]}>
+  <h1>{shade} percent tint — how dark is it, and is {shade}% tint legal?</h1>
+  <p class="lede">{shade}% VLT lets {shade}% of light through — {shade <= 5 ? 'limo-dark, illegal on front windows in most states' : shade <= 20 ? 'very dark, illegal on front windows in many states' : shade <= 35 ? 'a popular medium shade, legal for front windows in some states' : 'a light shade, legal in most states'}. Compare your film to the tables below; front-side rules are strictest. Lower % = darker.</p>
+  <h2>Which states allow {shade}% tint on front windows (sedans)?</h2>
+  {legalSedan.length === 0
+    ? <p class="card">No <em>published/verified</em> states yet allow {shade}% on front windows in our dataset — most states are still pending verification. Check back after data is verified, and always confirm with the statute.</p>
+    : <ul>{legalSedan.map((s) => <li><a href={`/window-tint-laws/${s.slug}/`}>{s.name}</a> (needs ≥{s.sedan.frontSide.minVLT}%)</li>)}</ul>}
+  <h2>States pending verification ({pending.length})</h2>
+  <p class="meta">{pending.map((s) => s.name).join(', ')}</p>
+  <section class="faq"><h2>{shade}% tint FAQs</h2>
+    <details open><summary>Is {shade}% tint legal in my state?</summary><p>It depends on your window and vehicle. Enter your state in the <a href="/#checker">checker</a> — {shade}% is legal only where the front-side minimum is {shade}% or lower (e.g. a 35% minimum allows 35, 50, 70 — not 20 or 5).</p></details>
+    <details><summary>Is {shade}% darker than 35%?</summary><p>{shade < 35 ? `Yes — ${shade}% is darker than 35%.` : shade > 35 ? `No — ${shade}% is lighter than 35%.` : 'They are the same darkness.'} Lower % always means darker.</p></details>
+    <details><summary>{shade} vs {shade === 20 ? 35 : 20} tint — which should I get?</summary><p>Pick the lightest shade that gives the look you want while staying at/above your state minimum. <a href="/window-tint-laws/">Compare state limits →</a></p></details>
+  </section>
+</Base>

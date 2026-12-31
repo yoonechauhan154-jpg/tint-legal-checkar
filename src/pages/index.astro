@@ -1,0 +1,56 @@
+---
+// Home / — checker + top-state grid + FAQ (SSR, no JS needed for content)
+import Base from '../layouts/Base.astro';
+import Checker from '../components/Checker.astro';
+import { SITE_NAME, SITE_URL, CURRENT_YEAR, PRIORITY_STATES } from '../lib/site';
+import { PUBLISHED_STATES, PENDING_STATES } from '../lib/states';
+
+const title = `Is My Window Tint Legal? Check Your State's Tint Limit (${CURRENT_YEAR}) – ${SITE_NAME}`;
+const description = `Pick your state, vehicle and tint % to check window tint legality instantly. Verified limits tables, medical exemptions and statute sources by state.`;
+// Home links only to verified pages; PRIORITY_STATES is a wishlist, not a licence to
+// link a noindex page, so unverified slugs are filtered out.
+const topStates = PRIORITY_STATES
+  .map((slug) => PUBLISHED_STATES.find((s) => s.slug === slug))
+  .filter(Boolean);
+const jsonLd = [
+  { '@context': 'https://schema.org', '@type': 'WebApplication', name: `${SITE_NAME} — Window Tint Checker`, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any', offers: { '@type': 'Offer', price: '0' }, url: SITE_URL },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: [
+    { '@type': 'Question', name: 'What does VLT mean?', acceptedAnswer: { '@type': 'Answer', text: 'Visible Light Transmission. Lower % = darker film. 5% is limo-dark; 70% is very light.' } },
+    { '@type': 'Question', name: 'Are your tint limits accurate?', acceptedAnswer: { '@type': 'Answer', text: 'A state page is only published and indexed once every window limit has been read in the statute. Each published page shows a last-verified date and links to the official source. States still being verified have no page yet — always confirm with your DMV.' } }
+  ]},
+  { '@context': 'https://schema.org', '@type': 'Organization', name: SITE_NAME, url: SITE_URL, legalName: SITE_NAME },
+  { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE_NAME, url: SITE_URL, inLanguage: 'en-US', publisher: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL } }
+];
+---
+<Base title={title} description={description} canonicalPath="/" jsonLd={jsonLd} ogImage="/og/default.svg">
+  <section class="hero">
+  <h1>Is my window tint legal? Check your state in seconds</h1>
+  <p class="lede">Select your state, vehicle type, window and film darkness (VLT%) to see whether it <strong>meets the stated limit</strong> for that window — plus limits tables, medical exemptions and ticket-fine notes for every state we have verified against its statute. A result is a comparison against the published figure, not legal advice and not a guarantee.</p>
+  </section>
+  <Checker id="checker" />
+  <section style="margin-top:1.2rem">
+    <h2>Shade preview — what 5 / 20 / 35 / 50 / 70% looks like</h2>
+    <div class="shade-demo">
+      {[5, 20, 35, 50, 70].map((p) => (
+        <div class="shade"><div class="car"><div class="film" style={`opacity:${1 - p / 130}`}></div></div><p><a href={`/tint-percentage/${p}-percent/`}>{p}% VLT</a> — lower = darker</p></div>
+      ))}
+    </div>
+  </section>
+  <section style="margin-top:1.2rem">
+    <h2>Verified states — window tint laws by state</h2>
+    <ul class="state-grid">
+      {topStates.map((s) => <li><a href={`/window-tint-laws/${s.slug}/`}>{s.name} tint laws</a></li>)}
+    </ul>
+    <p><a href="/window-tint-laws/">See all {PUBLISHED_STATES.length} verified state{PUBLISHED_STATES.length === 1 ? '' : 's'} →</a></p>
+    {PENDING_STATES.length > 0 && (
+      <p class="meta">Still being verified (no page yet, not indexed): {PENDING_STATES.map((s) => s.name).join(' · ')}.</p>
+    )}
+  </section>
+  <section class="faq">
+    <h2>FAQ — is my tint legal?</h2>
+    <details open><summary>What does VLT / tint % mean?</summary><p>VLT = Visible Light Transmission. A 5% film lets 5% of light through (very dark); 70% is very light. Your film % must be <em>at or above</em> your state minimum to be legal.</p></details>
+    <details><summary>Do front and back windows have different limits?</summary><p>Often yes — many states are stricter on front side windows and windshields than on rear windows, and rules can differ for SUVs/vans. Check the per-window table on your state page.</p></details>
+    <details><summary>What about medical exemptions?</summary><p>Some states allow darker tint with a doctor's note / permit. See your state page and <a href="/medical-exemption-window-tint/">our medical exemption guide</a>.</p></details>
+    <details><summary>Is this legal advice, and how far does a verdict go?</summary><p>{SITE_NAME} is an independent informational site, not affiliated with any government agency, and nothing here is legal advice. A verdict means your reading <em>meets the stated limit</em> we have recorded from the statute — a comparison against a published figure, not a legal opinion and not a guarantee. Laws change, officers use different meters, and other rules (colour, mirrors, stickers) can apply independently. Verify with your state DMV or the statute; sources are on every state page.</p></details>
+  </section>
+</Base>

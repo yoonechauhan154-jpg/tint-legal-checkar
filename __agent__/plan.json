@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "items": [
+    {
+      "title": "Inspect current data, templates, validator, and verdict usage",
+      "status": "done"
+    },
+    {
+      "title": "Verify statute wording and update schemas plus LOG",
+      "status": "in-progress"
+    },
+    {
+      "title": "Implement TODO hiding and Massachusetts reflectance-aware verdicts",
+      "status": "pending"
+    },
+    {
+      "title": "Run validation/tests and report blockers by state",
+      "status": "pending"
+    }
+  ],
+  "updated_at": "2026-09-30T05:52:28.908Z",
+  "session_id": "01a0efc1-1d53-767a-85e5-70b9d46fe098"
+}

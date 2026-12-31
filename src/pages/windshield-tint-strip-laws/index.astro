@@ -1,0 +1,10 @@
+---
+import Base from '../../layouts/Base.astro';
+import { STATES } from '../../lib/states';
+---
+<Base title="Windshield Tint Strip Laws – AS-1 Line by State" description="Windshield tint strip laws: AS-1 line and top-inch allowances by state for 2026." canonicalPath="/windshield-tint-strip-laws/" crumbs={[{ label: 'Windshield strips' }]}>
+  <h1>Windshield tint strip laws — AS-1 line &amp; top inches by state</h1>
+  <p class="lede">Most states ban full-windshield tint but allow a sun strip above the AS-1 line (or top 4–6 inches). Exact allowance is on each state page once verified.</p>
+  <table class="limits"><thead><tr><th scope="col">State</th><th scope="col">Windshield strip</th></tr></thead>
+  <tbody>{STATES.map((s) => <tr><th scope="row"><a href={`/window-tint-laws/${s.slug}/`}>{s.name}</a></th><td>{s.sedan.windshield.allowedTop}</td></tr>)}</tbody></table>
+</Base>
