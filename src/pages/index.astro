@@ -24,8 +24,13 @@ const jsonLd = [
 ---
 <Base title={title} description={description} canonicalPath="/" jsonLd={jsonLd} ogImage="/og/default.svg">
   <section class="hero">
+  <p class="eyebrow">Window tint laws, verified by state</p>
   <h1>Is my window tint legal? Check your state in seconds</h1>
   <p class="lede">Select your state, vehicle type, window and film darkness (VLT%) to see whether it <strong>meets the stated limit</strong> for that window — plus limits tables, medical exemptions and ticket-fine notes for every state we have verified against its statute. A result is a comparison against the published figure, not legal advice and not a guarantee.</p>
+  <div class="shade-scale" aria-hidden="true">
+    <div class="bar"></div>
+    <div class="ticks"><span>5% · limo-dark</span><span>20%</span><span>35%</span><span>50%</span><span>70% · very light</span></div>
+  </div>
   </section>
   <Checker id="checker" />
   <section style="margin-top:1.2rem">

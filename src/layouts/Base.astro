@@ -24,13 +24,20 @@ const { title, description, canonicalPath, ogImage, jsonLd, noindex, crumbs = []
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <SEO title={title} description={description} canonicalPath={canonicalPath} ogImage={ogImage} jsonLd={jsonLd} noindex={noindex} />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.svg" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta name="theme-color" content="#f7f6f3" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0d141b" media="(prefers-color-scheme: dark)" />
   <slot name="head" />
 </head>
 <body>
   <a class="skip" href="#main">Skip to main content</a>
   <header class="site">
     <div class="nav">
-      <a class="logo" href="/">🪟 {SITE_NAME}</a>
+      <a class="logo" href="/" aria-label={`${SITE_NAME} home`}>
+        <svg class="logo-mark" width="34" height="34" viewBox="0 0 64 64" role="img" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0b5278"/><rect x="11" y="19" width="42" height="26" rx="5" fill="#f7f6f3"/><rect x="14.5" y="22.5" width="17" height="19" rx="3" fill="#0a1620"/><rect x="34.5" y="22.5" width="15" height="19" rx="3" fill="#0a1620" opacity="0.38"/></svg>
+        <span>{SITE_NAME}</span>
+      </a>
       <nav aria-label="Primary">
         <a href="/window-tint-laws/">All states</a>
         <a href="/tint-percentage/35-percent/">Tint shades</a>
